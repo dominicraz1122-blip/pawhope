@@ -1,5 +1,33 @@
 import { randomBytes } from "node:crypto";
-import { getDatabase } from "./_database.js";
+import { getDatabase, isDatabaseConfigured } from "./_database.js";
+
+function resolveAppBaseUrl(req) {
+  if (process.env.APP_BASE_URL) {
+    return process.env.APP_BASE_URL.replace(/\/$/, "");
+  }
+
+  const rawHost = req.headers?.["x-forwarded-host"] || req.headers?.host;
+  const host = Array.isArray(rawHost) ? rawHost[0] : rawHost;
+  if (host) {
+    const rawProto = req.headers?.["x-forwarded-proto"];
+    const proto = rawProto
+      ? String(Array.isArray(rawProto) ? rawProto[0] : rawProto).split(",")[0].trim()
+      : host.startsWith("localhost") || host.startsWith("127.0.0.1")
+        ? "http"
+        : "https";
+    return `${proto}://${host}`.replace(/\/$/, "");
+  }
+
+  return "https://pawhope.vercel.app";
+}
+
+function parseJsonBody(body) {
+  if (!body) return {};
+  if (typeof body === "string") {
+    return JSON.parse(body);
+  }
+  return body;
+}
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -9,7 +37,14 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { amount, donorName, email } = req.body || {};
+    let parsedBody;
+    try {
+      parsedBody = parseJsonBody(req.body);
+    } catch {
+      return res.status(400).json({ message: "Invalid JSON request body." });
+    }
+
+    const { amount, donorName, email } = parsedBody;
 
     const numericAmount = Number(amount);
 
@@ -26,16 +61,19 @@ export default async function handler(req, res) {
     const safeDonorName = String(donorName || "Anonymous").trim().slice(0, 150) || "Anonymous";
     const safeEmail = String(email || "").trim().slice(0, 254) || null;
     const referenceId = `PAWHOPE-${randomBytes(16).toString("hex").toUpperCase()}`;
-    const database = await getDatabase();
 
-    await database.execute(
-      `INSERT INTO donation_transactions
-        (reference_id, donor_name, donor_email, amount, currency, status)
-       VALUES (?, ?, ?, ?, 'PHP', 'PENDING')`,
-      [referenceId, safeDonorName, safeEmail, numericAmount]
-    );
+    let database = null;
+    if (isDatabaseConfigured()) {
+      database = await getDatabase();
+      await database.execute(
+        `INSERT INTO donation_transactions
+          (reference_id, donor_name, donor_email, amount, currency, status)
+         VALUES (?, ?, ?, ?, 'PHP', 'PENDING')`,
+        [referenceId, safeDonorName, safeEmail, numericAmount]
+      );
+    }
 
-    const appBaseUrl = (process.env.APP_BASE_URL || "https://pawhope.vercel.app").replace(/\/$/, "");
+    const appBaseUrl = resolveAppBaseUrl(req);
 
     const auth = Buffer.from(
       `${process.env.XENDIT_SECRET_KEY}:`
@@ -67,8 +105,8 @@ export default async function handler(req, res) {
       description: "PawHope Donation",
 
       metadata: {
-        donor_name: donorName || "Anonymous",
-        donor_email: email || "",
+        donor_name: safeDonorName,
+        donor_email: safeEmail || "",
         project: "PawHope",
       },
     };
@@ -94,10 +132,12 @@ export default async function handler(req, res) {
 
     if (!response.ok) {
       console.error("Xendit error:", data);
-      await database.execute(
-        "UPDATE donation_transactions SET status = 'FAILED' WHERE reference_id = ? AND status = 'PENDING'",
-        [referenceId]
-      );
+      if (database) {
+        await database.execute(
+          "UPDATE donation_transactions SET status = 'FAILED' WHERE reference_id = ? AND status = 'PENDING'",
+          [referenceId]
+        );
+      }
 
       return res.status(response.status).json({
         message: data.message || "Unable to create GCash payment.",
@@ -110,19 +150,23 @@ export default async function handler(req, res) {
     );
 
     if (!redirectAction) {
-      await database.execute(
-        "UPDATE donation_transactions SET status = 'FAILED' WHERE reference_id = ? AND status = 'PENDING'",
-        [referenceId]
-      );
+      if (database) {
+        await database.execute(
+          "UPDATE donation_transactions SET status = 'FAILED' WHERE reference_id = ? AND status = 'PENDING'",
+          [referenceId]
+        );
+      }
       return res.status(500).json({
         message: "No payment redirect URL was returned.",
       });
     }
 
-    await database.execute(
-      "UPDATE donation_transactions SET payment_request_id = ? WHERE reference_id = ?",
-      [data.payment_request_id || null, referenceId]
-    );
+    if (database) {
+      await database.execute(
+        "UPDATE donation_transactions SET payment_request_id = ? WHERE reference_id = ?",
+        [data.payment_request_id || null, referenceId]
+      );
+    }
 
     return res.status(200).json({
       success: true,

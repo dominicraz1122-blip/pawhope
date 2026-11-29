@@ -5,6 +5,7 @@ function PaymentSuccess() {
   const [searchParams] = useSearchParams();
   const referenceId = searchParams.get("reference_id");
   const [receipt, setReceipt] = useState(null);
+  const [databaseConfigured, setDatabaseConfigured] = useState(true);
   const [receiptError, setReceiptError] = useState("");
 
   useEffect(() => {
@@ -19,13 +20,28 @@ function PaymentSuccess() {
         const response = await fetch(
           `/api/receipt?reference_id=${encodeURIComponent(referenceId)}`
         );
-        const result = await response.json();
+        const contentType = response.headers.get("content-type") || "";
+        const result = contentType.includes("application/json")
+          ? await response.json()
+          : null;
+
+        if (!result) {
+          throw new Error("Receipt service is currently unavailable.");
+        }
         if (!response.ok) throw new Error(result.message || "Receipt unavailable.");
         if (!active) return;
 
+        if (result.databaseConfigured === false) {
+          setDatabaseConfigured(false);
+          setReceipt(null);
+          setReceiptError("");
+          return;
+        }
+
+        setDatabaseConfigured(true);
         setReceipt(result.receipt);
         setReceiptError("");
-        if (result.receipt.status !== "PAID" && attempts < 10) {
+        if (result.receipt?.status === "PENDING" && attempts < 10) {
           attempts += 1;
           timer = setTimeout(loadReceipt, 3000);
         }
@@ -41,6 +57,14 @@ function PaymentSuccess() {
     };
   }, [referenceId]);
 
+  const statusMessage = !databaseConfigured
+    ? "Your PawHope donation payment was completed."
+    : receipt?.status === "PAID"
+      ? "Your PawHope donation payment was confirmed."
+      : receipt?.status === "FAILED"
+        ? "Your GCash payment was not completed."
+        : "We are waiting for GCash to confirm your payment.";
+
   return (
     <div className="page payment-result">
       <div className="success-icon">
@@ -49,11 +73,13 @@ function PaymentSuccess() {
 
       <h1>Thank You! 🐾</h1>
 
-      <p>
-        {receipt?.status === "PAID"
-          ? "Your PawHope donation payment was confirmed."
-          : "We are waiting for GCash to confirm your payment."}
-      </p>
+      <p>{statusMessage}</p>
+
+      {!databaseConfigured && referenceId && (
+        <div aria-live="polite">
+          <p>Reference: <strong>{referenceId}</strong></p>
+        </div>
+      )}
 
       {receipt?.status === "PAID" && (
         <div aria-live="polite">

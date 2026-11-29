@@ -1,12 +1,18 @@
 import mysql from "mysql2/promise";
 
+const REQUIRED_DB_SETTINGS = ["DB_HOST", "DB_USER", "DB_PASSWORD", "DB_NAME"];
+
 let pool;
 let schemaReady;
 
+/** Returns true when all required MySQL environment variables are present. */
+export function isDatabaseConfigured() {
+  return REQUIRED_DB_SETTINGS.every((name) => Boolean(process.env[name]));
+}
+
 export async function getDatabase() {
   if (!pool) {
-    const requiredSettings = ["DB_HOST", "DB_USER", "DB_PASSWORD", "DB_NAME"];
-    const missingSettings = requiredSettings.filter((name) => !process.env[name]);
+    const missingSettings = REQUIRED_DB_SETTINGS.filter((name) => !process.env[name]);
 
     if (missingSettings.length > 0) {
       throw new Error(`Missing database configuration: ${missingSettings.join(", ")}`);

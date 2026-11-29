@@ -1,4 +1,4 @@
-import { getDatabase } from "./_database.js";
+import { getDatabase, isDatabaseConfigured } from "./_database.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -21,7 +21,7 @@ export default async function handler(req, res) {
       });
     }
 
-    const event = req.body;
+    const event = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
 
     console.log(
       "Xendit webhook received:",
@@ -40,6 +40,13 @@ export default async function handler(req, res) {
 
       if (!referenceId) {
         return res.status(400).json({ message: "Missing payment reference." });
+      }
+
+      if (!isDatabaseConfigured()) {
+        return res.status(200).json({
+          received: true,
+          persisted: false,
+        });
       }
 
       const database = await getDatabase();

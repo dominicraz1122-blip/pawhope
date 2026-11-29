@@ -1,4 +1,4 @@
-import { getDatabase } from "./_database.js";
+import { getDatabase, isDatabaseConfigured } from "./_database.js";
 
 export default async function handler(req, res) {
   if (req.method !== "GET") {
@@ -8,6 +8,10 @@ export default async function handler(req, res) {
   const referenceId = String(req.query?.reference_id || "");
   if (!/^PAWHOPE-[A-F0-9]{32}$/.test(referenceId)) {
     return res.status(400).json({ message: "Invalid receipt reference." });
+  }
+
+  if (!isDatabaseConfigured()) {
+    return res.status(200).json({ databaseConfigured: false, receipt: null });
   }
 
   try {
@@ -22,7 +26,7 @@ export default async function handler(req, res) {
       return res.status(404).json({ message: "Receipt not found." });
     }
 
-    return res.status(200).json({ receipt: rows[0] });
+    return res.status(200).json({ databaseConfigured: true, receipt: rows[0] });
   } catch (error) {
     console.error(error);
     return res.status(500).json({ message: "Unable to load receipt." });

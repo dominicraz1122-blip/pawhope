@@ -24,7 +24,17 @@ function Donate() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ amount, donorName, email }),
       });
-      const result = await response.json();
+
+      const contentType = response.headers.get("content-type") || "";
+      const result = contentType.includes("application/json")
+        ? await response.json()
+        : null;
+
+      if (!result) {
+        throw new Error(
+          "Payment API is unavailable. Start the app with `npm run dev:vercel` (or `npm run dev`) and ensure the backend API is running."
+        );
+      }
 
       if (!response.ok || !result.paymentUrl) {
         throw new Error(result.message || "Unable to start your donation.");
