@@ -1,8 +1,11 @@
 function Admin() {
   return (
     <div className="page">
-
-      <h1>Admin Dashboard 🔐</h1>
+      <div className="page-header">
+        <span className="page-eyebrow">OVERVIEW</span>
+        <h1>Admin Dashboard 🔐</h1>
+        <p>Monitor donations, animal reports, and rescue funds.</p>
+      </div>
 
       <div className="admin-cards">
 
@@ -23,12 +26,13 @@ function Admin() {
 
       </div>
 
-      <h2>Donation Records</h2>
-
-      <p>
-        Donation records will appear here after the database
-        is connected.
-      </p>
+      <div className="content-card">
+        <h2>Donation Records</h2>
+        <p>
+          Donation records will appear here after the database
+          is connected.
+        </p>
+      </div>
 
     </div>
   );

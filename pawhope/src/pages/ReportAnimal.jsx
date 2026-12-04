@@ -99,27 +99,30 @@ function ReportAnimal() {
 
   return (
     <div className="page">
-      <h1>Report a Stray Animal 🐶🐱</h1>
-
-      <p>
-        Take a photo of a stray cat or dog that needs help.
-      </p>
+      <div className="page-header">
+        <span className="page-eyebrow">RESCUE REPORT</span>
+        <h1>Report a Stray Animal 🐶🐱</h1>
+        <p>
+          Take a photo and pin the exact location of a stray cat or dog that needs help.
+        </p>
+      </div>
 
       <form className="report-form" onSubmit={handleSubmit}>
-
-        <button
-          type="button"
-          className="btn"
-          onClick={openCamera}
-        >
-          📷 Open Camera
-        </button>
+        <div className="camera-trigger-row">
+          <button
+            type="button"
+            className="btn secondary"
+            onClick={openCamera}
+          >
+            📷 Open Camera
+          </button>
+        </div>
 
         {/* CAMERA */}
         <div
+          className="camera-box"
           style={{
             display: cameraOpen ? "block" : "none",
-            marginTop: "20px",
           }}
         >
           <h3>Camera Preview</h3>
@@ -129,19 +132,10 @@ function ReportAnimal() {
             autoPlay
             muted
             playsInline
-            style={{
-              display: "block",
-              width: "100%",
-              maxWidth: "600px",
-              height: "400px",
-              objectFit: "cover",
-              backgroundColor: "black",
-              borderRadius: "10px",
-              marginTop: "10px",
-            }}
+            className="camera-video"
           />
 
-          <div style={{ marginTop: "15px" }}>
+          <div className="camera-buttons">
             <button
               type="button"
               className="btn"
@@ -154,7 +148,6 @@ function ReportAnimal() {
               type="button"
               className="btn secondary"
               onClick={closeCamera}
-              style={{ marginLeft: "10px" }}
             >
               ❌ Close Camera
             </button>
@@ -163,18 +156,12 @@ function ReportAnimal() {
 
         {/* CAPTURED PHOTO */}
         {photo && (
-          <div style={{ marginTop: "25px" }}>
+          <div className="photo-result">
             <h3>Captured Photo</h3>
 
             <img
               src={photo}
               alt="Captured animal"
-              style={{
-                width: "100%",
-                maxWidth: "600px",
-                borderRadius: "10px",
-                marginTop: "10px",
-              }}
             />
           </div>
         )}
@@ -218,7 +205,7 @@ function ReportAnimal() {
 
         <button
           type="submit"
-          className="btn"
+          className="btn btn-submit"
         >
           Submit Report
         </button>

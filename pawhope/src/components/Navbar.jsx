@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -8,10 +8,10 @@ function Navbar() {
     <header className="navbar-wrapper">
       <nav className="navbar">
         <div className="nav-links">
-          <Link to="/">Home</Link>
-          <Link to="/donate">Donate</Link>
-          <Link to="/report">Report Animal</Link>
-          <Link to="/about">About</Link>
+          <NavLink to="/" end>Home</NavLink>
+          <NavLink to="/donate">Donate</NavLink>
+          <NavLink to="/report">Report Animal</NavLink>
+          <NavLink to="/about">About</NavLink>
         </div>
 
         <Link to="/" className="logo" aria-label="PawHope Home">
@@ -38,10 +38,10 @@ function Navbar() {
 
       {menuOpen && (
         <div className="mobile-nav-drawer">
-          <Link to="/" onClick={() => setMenuOpen(false)}>Home</Link>
-          <Link to="/donate" onClick={() => setMenuOpen(false)}>Donate</Link>
-          <Link to="/report" onClick={() => setMenuOpen(false)}>Report Animal</Link>
-          <Link to="/about" onClick={() => setMenuOpen(false)}>About</Link>
+          <NavLink to="/" end onClick={() => setMenuOpen(false)}>Home</NavLink>
+          <NavLink to="/donate" onClick={() => setMenuOpen(false)}>Donate</NavLink>
+          <NavLink to="/report" onClick={() => setMenuOpen(false)}>Report Animal</NavLink>
+          <NavLink to="/about" onClick={() => setMenuOpen(false)}>About</NavLink>
         </div>
       )}
     </header>

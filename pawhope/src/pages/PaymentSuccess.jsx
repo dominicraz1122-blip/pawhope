@@ -67,38 +67,40 @@ function PaymentSuccess() {
 
   return (
     <div className="page payment-result">
-      <div className="success-icon">
-        ✓
+      <div className="result-card">
+        <div className="success-icon">
+          ✓
+        </div>
+
+        <h1>Thank You! 🐾</h1>
+
+        <p>{statusMessage}</p>
+
+        {!databaseConfigured && referenceId && (
+          <div className="receipt-box" aria-live="polite">
+            <p>Reference: <strong>{referenceId}</strong></p>
+          </div>
+        )}
+
+        {receipt?.status === "PAID" && (
+          <div className="receipt-box" aria-live="polite">
+            <p>Receipt: <strong>{receipt.receipt_number}</strong></p>
+            <p>
+              Amount: {receipt.currency} {Number(receipt.amount).toFixed(2)}
+            </p>
+          </div>
+        )}
+        {!referenceId && <p>Receipt reference was not provided.</p>}
+        {receiptError && <p className="form-error" role="status">{receiptError}</p>}
+
+        <p>
+          Thank you for helping stray cats and dogs.
+        </p>
+
+        <Link to="/" className="btn">
+          Back to Home
+        </Link>
       </div>
-
-      <h1>Thank You! 🐾</h1>
-
-      <p>{statusMessage}</p>
-
-      {!databaseConfigured && referenceId && (
-        <div aria-live="polite">
-          <p>Reference: <strong>{referenceId}</strong></p>
-        </div>
-      )}
-
-      {receipt?.status === "PAID" && (
-        <div aria-live="polite">
-          <p>Receipt: <strong>{receipt.receipt_number}</strong></p>
-          <p>
-            Amount: {receipt.currency} {Number(receipt.amount).toFixed(2)}
-          </p>
-        </div>
-      )}
-      {!referenceId && <p>Receipt reference was not provided.</p>}
-      {receiptError && <p role="status">{receiptError}</p>}
-
-      <p>
-        Thank you for helping stray cats and dogs.
-      </p>
-
-      <Link to="/" className="btn">
-        Back to Home
-      </Link>
     </div>
   );
 }

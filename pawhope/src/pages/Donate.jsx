@@ -49,32 +49,37 @@ function Donate() {
 
   return (
     <div className="page">
-      <h1>Donate to PawHope 🐾</h1>
-
-      <p>
-        Your donation can help provide food, medicine, shelter, and rescue
-        support for stray cats and dogs.
-      </p>
+      <div className="page-header">
+        <span className="page-eyebrow">SUPPORT STRAY RESCUE</span>
+        <h1>Donate to PawHope 🐾</h1>
+        <p>
+          Your donation can help provide food, medicine, shelter, and rescue
+          support for stray cats and dogs.
+        </p>
+      </div>
 
       <form className="donation-form" onSubmit={handleInitiatePayment}>
-        <label>Donor Name</label>
+        <label htmlFor="donor-name">Donor Name</label>
         <input
+          id="donor-name"
           type="text"
           placeholder="Enter your name"
           value={donorName}
           onChange={(e) => setDonorName(e.target.value)}
         />
 
-        <label>Email</label>
+        <label htmlFor="donor-email">Email</label>
         <input
+          id="donor-email"
           type="email"
           placeholder="Enter your email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
 
-        <label>Donation Amount</label>
+        <label htmlFor="donation-amount">Donation Amount (PHP)</label>
         <input
+          id="donation-amount"
           type="number"
           min="1"
           max="100000"
@@ -85,15 +90,16 @@ function Donate() {
         />
 
         <div className="amount-buttons">
-          <button type="button" onClick={() => setAmount(100)}>
-            ₱100
-          </button>
-          <button type="button" onClick={() => setAmount(500)}>
-            ₱500
-          </button>
-          <button type="button" onClick={() => setAmount(1000)}>
-            ₱1,000
-          </button>
+          {[100, 500, 1000].map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              className={Number(amount) === preset ? "active" : ""}
+              onClick={() => setAmount(preset)}
+            >
+              ₱{preset.toLocaleString()}
+            </button>
+          ))}
         </div>
 
         <div className="gcash-box">
@@ -107,10 +113,10 @@ function Donate() {
           </p>
         </div>
 
-        <button type="submit" className="btn" disabled={loading}>
+        <button type="submit" className="btn btn-submit" disabled={loading}>
           {loading ? "Connecting to GCash..." : "💚 Pay with GCash"}
         </button>
-        {error && <p role="alert">{error}</p>}
+        {error && <p className="form-error" role="alert">{error}</p>}
       </form>
     </div>
   );
