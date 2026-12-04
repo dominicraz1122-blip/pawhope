@@ -20,11 +20,7 @@ function Home() {
               Donate Now
             </Link>
 
-            <Link to="/Hello" className="btn secondary">
-              Hello World
-            </Link>
-
-            <Link to="/report" className="btn third">
+            <Link to="/report" className="btn secondary">
               Report a Stray
             </Link>
 
