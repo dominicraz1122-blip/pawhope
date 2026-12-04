@@ -79,14 +79,6 @@ main {
   line-height: 1.05;
 }
 
-.logo-subtitle {
-  font-size: 8.5px;
-  font-weight: 600;
-  letter-spacing: 0.28em;
-  opacity: 0.85;
-  line-height: 1;
-}
-
 .nav-links {
   display: flex;
   gap: 8px;

@@ -32,7 +32,6 @@ function Navbar() {
             <span className="logo-rule" />
           </span>
           <span className="logo-wordmark">PAWHOPE</span>
-          <span className="logo-subtitle">ANIMAL SANCTUARY</span>
         </Link>
 
         <div className="nav-right">

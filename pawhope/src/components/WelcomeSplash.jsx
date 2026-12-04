@@ -196,7 +196,7 @@ function WelcomeSplash() {
           </svg>
         </div>
 
-        <span className="page-eyebrow">PAWHOPE ANIMAL SANCTUARY</span>
+        <span className="page-eyebrow">STRAY ANIMAL RESCUE &amp; CARE</span>
         <h2 id="welcome-heading">
           Welcome to <em>PawHope!</em>
         </h2>
