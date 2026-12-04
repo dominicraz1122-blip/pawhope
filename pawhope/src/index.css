@@ -10,6 +10,16 @@ body {
   color: #333;
 }
 
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
 .navbar-wrapper {
   background: #2e7d32;
   color: white;
