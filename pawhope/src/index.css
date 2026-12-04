@@ -304,3 +304,104 @@ textarea {
 .failed-icon {
   color: #c62828;
 }
+
+.location-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.map-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.map-search-row {
+  display: flex;
+  gap: 8px;
+}
+
+.map-search-row input {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.map-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.map-action-btn {
+  padding: 10px 16px;
+  font-size: 14px;
+}
+
+.map-hint {
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 0 !important;
+}
+
+.map-container {
+  width: 100%;
+  height: 320px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  z-index: 1;
+}
+
+.map-pin-wrapper {
+  background: transparent;
+  border: none;
+}
+
+.map-status {
+  color: #c62828;
+  font-size: 14px;
+  margin-bottom: 0 !important;
+}
+
+.map-coords {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #e8f5e9;
+  border: 1px solid #a5d6a7;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.map-coords a,
+.report-confirmation a {
+  color: #1b5e20;
+  font-weight: bold;
+}
+
+.report-confirmation {
+  margin-top: 24px;
+  padding: 20px;
+  background: #f0fff4;
+  border: 2px solid #2e7d32;
+  border-radius: 12px;
+}
+
+.report-confirmation h2 {
+  margin-bottom: 10px;
+  color: #2e7d32;
+}
+
+@media (max-width: 600px) {
+  .map-search-row {
+    flex-direction: column;
+  }
+
+  .map-container {
+    height: 260px;
+  }
+}

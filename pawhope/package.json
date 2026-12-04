@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "dotenv": "^18.0.4",
+    "leaflet": "^1.9.4",
     "mysql2": "^3.24.4",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",

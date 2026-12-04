@@ -1,9 +1,26 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import LocationPicker from "../components/LocationPicker";
 
 function ReportAnimal() {
   const videoRef = useRef(null);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [photo, setPhoto] = useState(null);
+  const [animalType, setAnimalType] = useState("Dog");
+  const [coordinates, setCoordinates] = useState(null);
+  const [locationText, setLocationText] = useState("");
+  const [description, setDescription] = useState("");
+  const [formError, setFormError] = useState("");
+  const [submittedReport, setSubmittedReport] = useState(null);
+
+  useEffect(() => {
+    const videoEl = videoRef.current;
+    return () => {
+      const stream = videoEl?.srcObject;
+      if (stream) {
+        stream.getTracks().forEach((track) => track.stop());
+      }
+    };
+  }, []);
 
   const openCamera = async () => {
     try {
@@ -62,6 +79,24 @@ function ReportAnimal() {
     setCameraOpen(false);
   };
 
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setFormError("");
+
+    if (!coordinates && !locationText.trim()) {
+      setFormError("Please pin a location on the map or enter an address.");
+      return;
+    }
+
+    setSubmittedReport({
+      animalType,
+      coordinates,
+      locationText: locationText.trim(),
+      description: description.trim(),
+      photo,
+    });
+  };
+
   return (
     <div className="page">
       <h1>Report a Stray Animal 🐶🐱</h1>
@@ -70,7 +105,7 @@ function ReportAnimal() {
         Take a photo of a stray cat or dog that needs help.
       </p>
 
-      <div className="report-form">
+      <form className="report-form" onSubmit={handleSubmit}>
 
         <button
           type="button"
@@ -144,36 +179,86 @@ function ReportAnimal() {
           </div>
         )}
 
-        <label>Animal Type</label>
+        <label htmlFor="animal-type">Animal Type</label>
 
-        <select>
-          <option>Dog</option>
-          <option>Cat</option>
-          <option>Other</option>
+        <select
+          id="animal-type"
+          value={animalType}
+          onChange={(e) => setAnimalType(e.target.value)}
+        >
+          <option value="Dog">Dog</option>
+          <option value="Cat">Cat</option>
+          <option value="Other">Other</option>
         </select>
 
-        <label>Location</label>
+        <label>Pin Location on Map</label>
 
-        <input
-          type="text"
-          placeholder="Where did you see the animal?"
+        <LocationPicker
+          coordinates={coordinates}
+          locationText={locationText}
+          onCoordinatesChange={setCoordinates}
+          onLocationTextChange={setLocationText}
         />
 
-        <label>Description</label>
+        <label htmlFor="animal-description">Description</label>
 
         <textarea
+          id="animal-description"
           rows="5"
           placeholder="Describe the animal..."
-        ></textarea>
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+        />
+
+        {formError && (
+          <p className="map-status" role="alert">
+            {formError}
+          </p>
+        )}
 
         <button
-          type="button"
+          type="submit"
           className="btn"
         >
           Submit Report
         </button>
 
-      </div>
+      </form>
+
+      {submittedReport && (
+        <div className="report-confirmation" aria-live="polite">
+          <h2>Report Ready 🐾</h2>
+          <p>
+            <strong>Animal:</strong> {submittedReport.animalType}
+          </p>
+          {submittedReport.locationText && (
+            <p>
+              <strong>Location:</strong> {submittedReport.locationText}
+            </p>
+          )}
+          {submittedReport.coordinates && (
+            <p>
+              <strong>Pinned Coordinates:</strong>{" "}
+              {submittedReport.coordinates.lat.toFixed(5)},{" "}
+              {submittedReport.coordinates.lng.toFixed(5)}{" "}
+              (
+              <a
+                href={`https://www.google.com/maps?q=${submittedReport.coordinates.lat},${submittedReport.coordinates.lng}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                View on Google Maps
+              </a>
+              )
+            </p>
+          )}
+          {submittedReport.description && (
+            <p>
+              <strong>Description:</strong> {submittedReport.description}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
