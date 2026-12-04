@@ -6,6 +6,7 @@ import {
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import WelcomeSplash from "./components/WelcomeSplash";
 
 import Home from "./pages/Home";
 import Donate from "./pages/Donate";
@@ -19,6 +20,7 @@ import PaymentFailed from "./pages/PaymentFailed";
 function App() {
   return (
     <BrowserRouter>
+      <WelcomeSplash />
       <Navbar />
 
       <main>
